@@ -1,0 +1,23 @@
+{
+  "name": "task-2-rest-api",
+  "version": "1.0.0",
+  "description": "Beginner-friendly REST API for internship records using Node.js, Express.js, and SQLite.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/database/db.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "sqlite",
+    "rest-api",
+    "internships"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  }
+}
