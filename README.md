@@ -15,6 +15,7 @@ This project provides an intuitive search and filtering experience for discoveri
 - [Responsive Testing & Breakpoints](#responsive-testing--breakpoints)
 - [Screenshots](#screenshots)
 - [How to Run Locally](#how-to-run-locally)
+- [REST API](#rest-api)
 - [Automated Testing](#automated-testing)
 - [Deployment & GitHub Instructions](#deployment--github-instructions)
 
@@ -134,6 +135,150 @@ npx serve .
 
 ### Option 3: VS Code Live Server
 Right-click on `index.html` and select **"Open with Live Server"**.
+
+---
+
+## REST API
+
+A Node.js, Express, and SQLite REST API for managing internship records lives in the `REST API/` directory.
+
+### Install & Start
+
+```bash
+cd "REST API"
+npm install
+npm start
+```
+
+The server starts on `http://localhost:3000` (configure `PORT` or `DB_PATH` via `.env`; see `REST API/.env.example`) and automatically initializes and seeds `database/internships.db` on first run. You can also run `npm run seed` to initialize/seed the database manually.
+
+### Endpoints
+
+| Method | Endpoint | Description | Status Codes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | API health check & endpoint directory | `200` |
+| `GET` | `/api/internships?page=1&limit=10` | Paginated list of internships | `200`, `400` |
+| `GET` | `/api/internships/:id` | Get a single internship by ID | `200`, `400`, `404` |
+| `POST` | `/api/internships` | Create a new internship | `201`, `400` |
+| `PUT` | `/api/internships/:id` | Update an existing internship (partial or full) | `200`, `400`, `404` |
+| `DELETE` | `/api/internships/:id` | Delete an internship by ID | `200`, `400`, `404` |
+
+### `curl` Examples
+
+#### 1. List Internships (`GET /api/internships`)
+```bash
+curl "http://localhost:3000/api/internships?page=1&limit=1"
+```
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "INT-101",
+      "title": "Frontend Developer Intern",
+      "domain": "Web Development",
+      "mode": "Remote",
+      "location": "Bengaluru, India",
+      "skills": ["HTML", "CSS", "JavaScript"],
+      "openings": 3,
+      "duration_weeks": 12,
+      "applications_open": true
+    }
+  ],
+  "pagination": {
+    "total_records": 5,
+    "current_page": 1,
+    "limit": 1,
+    "total_pages": 5
+  }
+}
+```
+
+#### 2. Create Internship (`POST /api/internships`)
+`mode` must be `"Remote"`, `"Hybrid"`, or `"On-site"`, and `openings` must be a positive integer. `id` is optional (auto-generates `INT-XXX` if omitted).
+```bash
+curl -X POST http://localhost:3000/api/internships \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "INT-999",
+    "title": "Backend API Intern",
+    "domain": "Backend Development",
+    "mode": "Remote",
+    "location": "Pune, India",
+    "skills": ["Node.js", "Express", "SQLite"],
+    "openings": 2,
+    "duration_weeks": 12,
+    "applications_open": true
+  }'
+```
+**Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Internship created successfully.",
+  "data": {
+    "id": "INT-999",
+    "title": "Backend API Intern",
+    "domain": "Backend Development",
+    "mode": "Remote",
+    "location": "Pune, India",
+    "skills": ["Node.js", "Express", "SQLite"],
+    "openings": 2,
+    "duration_weeks": 12,
+    "applications_open": true
+  }
+}
+```
+
+#### 3. Update Internship (`PUT /api/internships/:id`)
+```bash
+curl -X PUT http://localhost:3000/api/internships/INT-999 \
+  -H "Content-Type: application/json" \
+  -d '{"openings": 4, "mode": "Hybrid"}'
+```
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Internship updated successfully.",
+  "data": {
+    "id": "INT-999",
+    "title": "Backend API Intern",
+    "domain": "Backend Development",
+    "mode": "Hybrid",
+    "location": "Pune, India",
+    "skills": ["Node.js", "Express", "SQLite"],
+    "openings": 4,
+    "duration_weeks": 12,
+    "applications_open": true
+  }
+}
+```
+
+#### 4. Delete Internship (`DELETE /api/internships/:id`)
+```bash
+curl -X DELETE http://localhost:3000/api/internships/INT-999
+```
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Internship deleted successfully.",
+  "data": {
+    "id": "INT-999"
+  }
+}
+```
+
+### Quick CRUD & Status Code Check
+
+Run [`REST API/test_crud.sh`](REST%20API/test_crud.sh) while the server is running to verify **Create (`201`)**, **Update (`200`)**, **Delete (`200`)**, and post-delete **Not Found (`404`)** in one pass:
+
+```bash
+cd "REST API"
+bash test_crud.sh
+```
 
 ---
 
