@@ -13,6 +13,11 @@
 (function () {
   'use strict';
 
+  // API Configuration (overridable in tests via window.INTERNSHIP_API_BASE_URL)
+  const API_BASE_URL = window.INTERNSHIP_API_BASE_URL || 'http://localhost:3000';
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'.-]{1,99}$/;
+
   // State Management
   const state = {
     internships: [],
@@ -20,6 +25,8 @@
     error: null,
     searchQuery: '',
     selectedDomain: 'all',
+    isSubmitting: false,
+    lastTriggerBtn: null
   };
 
   // DOM Elements
@@ -36,6 +43,18 @@
   const retryBtn = document.getElementById('retry-btn');
   const emptyState = document.getElementById('empty-state');
   const emptyResetBtn = document.getElementById('empty-reset-btn');
+  const applyModal = document.getElementById('apply-modal');
+  const applyInternshipSummary = document.getElementById('apply-internship-summary');
+  const applyInternshipIdInput = document.getElementById('apply-internship-id');
+  const applicationForm = document.getElementById('application-form');
+  const applicantNameInput = document.getElementById('applicant-name');
+  const applicantEmailInput = document.getElementById('applicant-email');
+  const applicantNameError = document.getElementById('applicant-name-error');
+  const applicantEmailError = document.getElementById('applicant-email-error');
+  const applyFeedback = document.getElementById('apply-feedback');
+  const submitApplyBtn = document.getElementById('submit-apply-btn');
+  const cancelApplyBtn = document.getElementById('cancel-apply-btn');
+  const closeModalBtn = document.getElementById('close-modal-btn');
 
   /**
    * Escape HTML utility to prevent XSS injection
@@ -53,7 +72,7 @@
   }
 
   /**
-   * Fetch internship records from JSON dataset
+   * Fetch internship records from the REST API
    */
   async function loadInternships() {
     state.isLoading = true;
@@ -61,19 +80,22 @@
     updateUIStates();
 
     try {
-      const response = await fetch('data/internships.json');
-      
+      const response = await fetch(`${API_BASE_URL}/api/internships?limit=100`);
+
       if (!response.ok) {
-        throw new Error(`Failed to load dataset: Server responded with status ${response.status}`);
+        throw new Error(`Unable to load internships: Server responded with status ${response.status}`);
       }
 
-      const data = await response.json();
+      const payload = await response.json();
+      const records = payload && Array.isArray(payload.data)
+        ? payload.data
+        : (payload && Array.isArray(payload.internships) ? payload.internships : null);
 
-      if (!data || !Array.isArray(data.internships)) {
-        throw new Error('Invalid dataset format: expected "internships" array.');
+      if (!records) {
+        throw new Error('Invalid API response format: expected internship records array.');
       }
 
-      state.internships = data.internships;
+      state.internships = records;
       state.isLoading = false;
 
       // Populate domain filter options dynamically
@@ -84,7 +106,7 @@
     } catch (err) {
       console.error('Error fetching internships:', err);
       state.isLoading = false;
-      state.error = err.message || 'An unexpected error occurred while loading internship data.';
+      state.error = 'Unable to connect to the internship API. Please ensure the backend server is running and try again.';
       updateUIStates();
     }
   }
@@ -249,6 +271,15 @@
 
           <div class="card-footer">
             <span class="card-id" title="Internship Reference ID">Ref: ${id}</span>
+            <button
+              type="button"
+              class="btn btn-primary btn-apply"
+              data-apply-id="${id}"
+              data-apply-title="${title}"
+              aria-label="Apply for ${title} (${id})"
+            >
+              Apply Now
+            </button>
           </div>
         </article>
       </li>
@@ -320,7 +351,190 @@
     searchInput.focus();
   }
 
+  /**
+   * Clear form validation errors and feedback banner
+   */
+  function clearFormMessages() {
+    applicantNameError.textContent = '';
+    applicantNameError.hidden = true;
+    applicantNameInput.removeAttribute('aria-invalid');
+
+    applicantEmailError.textContent = '';
+    applicantEmailError.hidden = true;
+    applicantEmailInput.removeAttribute('aria-invalid');
+
+    applyFeedback.textContent = '';
+    applyFeedback.className = 'form-feedback';
+    applyFeedback.hidden = true;
+  }
+
+  /**
+   * Show form-level feedback message
+   */
+  function showFormFeedback(type, message) {
+    applyFeedback.textContent = message;
+    applyFeedback.className = `form-feedback form-feedback-${type}`;
+    applyFeedback.hidden = false;
+  }
+
+  /**
+   * Open the application modal for a specific internship
+   */
+  function openApplyModal(internshipId, internshipTitle, triggerBtn) {
+    state.lastTriggerBtn = triggerBtn || null;
+    applyInternshipIdInput.value = internshipId;
+    applyInternshipSummary.textContent = `${internshipTitle} (${internshipId})`;
+    applicationForm.reset();
+    applyInternshipIdInput.value = internshipId;
+    clearFormMessages();
+    submitApplyBtn.disabled = false;
+    submitApplyBtn.textContent = 'Submit Application';
+    applyModal.hidden = false;
+    applicantNameInput.focus();
+  }
+
+  /**
+   * Close the application modal
+   */
+  function closeApplyModal() {
+    if (state.isSubmitting) return;
+    applyModal.hidden = true;
+    if (state.lastTriggerBtn && typeof state.lastTriggerBtn.focus === 'function') {
+      state.lastTriggerBtn.focus();
+    }
+    state.lastTriggerBtn = null;
+  }
+
+  /**
+   * Validate application form fields on the client side
+   */
+  function validateApplicationForm() {
+    clearFormMessages();
+    let isValid = true;
+
+    const nameVal = applicantNameInput.value.trim();
+    const emailVal = applicantEmailInput.value.trim();
+
+    if (!nameVal) {
+      applicantNameError.textContent = 'Full name is required.';
+      applicantNameError.hidden = false;
+      applicantNameInput.setAttribute('aria-invalid', 'true');
+      isValid = false;
+    } else if (nameVal.length < 2 || nameVal.length > 100 || !NAME_REGEX.test(nameVal)) {
+      applicantNameError.textContent = 'Enter a valid name (2-100 characters, starting with a letter).';
+      applicantNameError.hidden = false;
+      applicantNameInput.setAttribute('aria-invalid', 'true');
+      isValid = false;
+    }
+
+    if (!emailVal) {
+      applicantEmailError.textContent = 'Email address is required.';
+      applicantEmailError.hidden = false;
+      applicantEmailInput.setAttribute('aria-invalid', 'true');
+      isValid = false;
+    } else if (!EMAIL_REGEX.test(emailVal)) {
+      applicantEmailError.textContent = 'Enter a valid email address (e.g., name@example.com).';
+      applicantEmailError.hidden = false;
+      applicantEmailInput.setAttribute('aria-invalid', 'true');
+      isValid = false;
+    }
+
+    return {
+      isValid,
+      applicantName: nameVal,
+      applicantEmail: emailVal.toLowerCase()
+    };
+  }
+
+  /**
+   * Handle application form submission with duplicate-submit guard
+   */
+  async function handleApplicationSubmit(event) {
+    event.preventDefault();
+
+    if (state.isSubmitting) {
+      return;
+    }
+
+    const internshipId = applyInternshipIdInput.value.trim();
+    const { isValid, applicantName, applicantEmail } = validateApplicationForm();
+    if (!isValid) {
+      return;
+    }
+
+    state.isSubmitting = true;
+    submitApplyBtn.disabled = true;
+    submitApplyBtn.textContent = 'Submitting...';
+    cancelApplyBtn.disabled = true;
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/internships/${encodeURIComponent(internshipId)}/applications`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            applicant_name: applicantName,
+            applicant_email: applicantEmail
+          })
+        }
+      );
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const errMsg =
+          (data && data.error && data.error.message) ||
+          `Submission failed with status ${response.status}.`;
+        showFormFeedback('error', errMsg);
+        return;
+      }
+
+      showFormFeedback(
+        'success',
+        `Application submitted successfully for ${applyInternshipSummary.textContent}!`
+      );
+      applicantNameInput.value = '';
+      applicantEmailInput.value = '';
+    } catch (err) {
+      console.error('Application submission error:', err);
+      showFormFeedback(
+        'error',
+        'Unable to submit application right now. Please check your connection and try again.'
+      );
+    } finally {
+      state.isSubmitting = false;
+      submitApplyBtn.disabled = false;
+      submitApplyBtn.textContent = 'Submit Application';
+      cancelApplyBtn.disabled = false;
+    }
+  }
+
   // Event Listeners
+  internshipGrid.addEventListener('click', (e) => {
+    const applyBtn = e.target.closest('.btn-apply');
+    if (!applyBtn) return;
+    openApplyModal(
+      applyBtn.getAttribute('data-apply-id'),
+      applyBtn.getAttribute('data-apply-title'),
+      applyBtn
+    );
+  });
+
+  applicationForm.addEventListener('submit', handleApplicationSubmit);
+  closeModalBtn.addEventListener('click', closeApplyModal);
+  cancelApplyBtn.addEventListener('click', closeApplyModal);
+  applyModal.addEventListener('click', (e) => {
+    if (e.target === applyModal) {
+      closeApplyModal();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !applyModal.hidden) {
+      closeApplyModal();
+    }
+  });
+
   searchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     render();

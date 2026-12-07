@@ -4,7 +4,11 @@ const sqlite3 = require('sqlite3').verbose();
 
 const DEFAULT_DB_PATH = path.resolve(__dirname, '../../database/internships.db');
 const SCHEMA_PATH = path.resolve(__dirname, '../../database/schema.sql');
-const SEED_DATA_PATH = path.resolve(__dirname, '../../data/internships.json');
+const LOCAL_SEED_DATA_PATH = path.resolve(__dirname, '../../data/internships.json');
+const ROOT_SEED_DATA_PATH = path.resolve(__dirname, '../../../data/internships.json');
+const SEED_DATA_PATH = fs.existsSync(LOCAL_SEED_DATA_PATH)
+  ? LOCAL_SEED_DATA_PATH
+  : ROOT_SEED_DATA_PATH;
 
 let dbInstance = null;
 

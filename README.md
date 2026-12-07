@@ -162,6 +162,7 @@ The server starts on `http://localhost:3000` (configure `PORT` or `DB_PATH` via 
 | `POST` | `/api/internships` | Create a new internship | `201`, `400` |
 | `PUT` | `/api/internships/:id` | Update an existing internship (partial or full) | `200`, `400`, `404` |
 | `DELETE` | `/api/internships/:id` | Delete an internship by ID | `200`, `400`, `404` |
+| `POST` | `/api/internships/:id/applications` | Submit a validated application for an internship | `201`, `400`, `404`, `409`, `429` |
 
 ### `curl` Examples
 
@@ -279,6 +280,15 @@ Run [`REST API/test_crud.sh`](REST%20API/test_crud.sh) while the server is runni
 cd "REST API"
 bash test_crud.sh
 ```
+
+### Task 3 Integration, Security & Test Docs
+
+The frontend (`index.html`, `script.js`, `style.css`) loads internships from `GET /api/internships` and submits applications via `POST /api/internships/:id/applications` with client-side & server-side validation, Helmet headers, CORS, rate limiting, and parameterized SQLite queries.
+
+- Backend documentation: [`REST API/README.md`](REST%20API/README.md)
+- Integration & security test suite: `cd "REST API" && npm test`
+- Test report: [`REST API/docs/TEST-REPORT.md`](REST%20API/docs/TEST-REPORT.md)
+- Security checklist: [`REST API/docs/SECURITY-CHECKLIST.md`](REST%20API/docs/SECURITY-CHECKLIST.md)
 
 ---
 

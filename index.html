@@ -161,6 +161,69 @@
     </ul>
   </main>
 
+  <!-- Application Modal -->
+  <div id="apply-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="apply-modal-title" class="modal-title">Apply for Internship</h2>
+          <p id="apply-internship-summary" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Close application form">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="application-form" class="apply-form" novalidate>
+        <input type="hidden" id="apply-internship-id" name="internship_id">
+
+        <div id="apply-feedback" class="form-feedback" role="alert" hidden></div>
+
+        <div class="form-group">
+          <label for="applicant-name" class="form-label">
+            <span>Full Name <span aria-hidden="true">*</span></span>
+          </label>
+          <input
+            type="text"
+            id="applicant-name"
+            name="applicant_name"
+            class="form-control"
+            placeholder="e.g., Priya Sharma"
+            autocomplete="name"
+            required
+            aria-describedby="applicant-name-error"
+          >
+          <p id="applicant-name-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="applicant-email" class="form-label">
+            <span>Email Address <span aria-hidden="true">*</span></span>
+          </label>
+          <input
+            type="email"
+            id="applicant-email"
+            name="applicant_email"
+            class="form-control"
+            placeholder="e.g., priya.sharma@example.com"
+            autocomplete="email"
+            required
+            aria-describedby="applicant-email-error"
+          >
+          <p id="applicant-email-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-apply-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="submit-apply-btn" class="btn btn-primary">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-container">

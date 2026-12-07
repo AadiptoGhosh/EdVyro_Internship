@@ -1,0 +1,11 @@
+# Task 3 Security Checklist
+
+| Security Control | Implementation Details | Verification |
+| :--- | :--- | :--- |
+| **Rate Limiting** | `express-rate-limit` in `src/middleware/security.js`: general `/api` limiter (`100` req / 15 min) and stricter `POST /api/internships/:id/applications` limiter (`10` req / 15 min), returning HTTP `429` JSON errors. | Verified by `api.test.js` Test 10 (HTTP `429` triggered). |
+| **Secure HTTP Headers** | `helmet()` applied globally in `src/server.js`, setting `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy`, and removing `X-Powered-By`. | Verified by `api.test.js` Test 1. |
+| **Parameterized SQL Queries** | All SQLite queries in `src/controllers/internshipController.js` and `src/database/db.js` use `?` placeholders via `runQuery`, `getQuery`, and `allQuery` — zero string concatenation with user input. | Verified by code inspection and `api.test.js` Test 9. |
+| **CORS Configuration** | `cors` configured in `src/middleware/security.js` to allow configured `CORS_ORIGIN` entries and local dev `localhost` / `127.0.0.1` origins in non-production mode (no wildcard `*` in production), restricting methods to `GET, POST, PUT, DELETE, OPTIONS`. | Verified via `frontend.test.js` cross-origin browser requests. |
+| **Client-Side Validation** | `script.js` validates required `applicant_name` (2–100 chars, letter-first regex) and `applicant_email` format before `fetch()`, displays accessible `role="alert"` errors, and prevents duplicate in-flight submissions via `state.isSubmitting`. | Verified by `frontend.test.js` Tests 6–10. |
+| **Server-Side Validation** | `validateApplicationPayload` and `assertValidIdParam` in `src/controllers/internshipController.js` independently validate `:id`, `applicant_name`, `applicant_email`, internship existence (`404`), and duplicate `(internship_id, applicant_email)` constraints (`409`). | Verified by `api.test.js` Tests 3–8. |
+| **Safe Error Handling** | `src/middleware/errorHandler.js` catches `AppError`, malformed JSON, and unexpected errors, returning consistent `{ success: false, error: { message } }` JSON without stack traces or raw SQLite errors. | Verified across `400`, `404`, `409`, `429` responses in `api.test.js`. |

@@ -4,11 +4,19 @@ const express = require('express');
 const internshipRoutes = require('./routes/internshipRoutes');
 const { initializeDatabase, closeDatabase } = require('./database/db');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const {
+  helmetMiddleware,
+  corsMiddleware,
+  apiLimiter
+} = require('./middleware/security');
 
 const app = express();
 const PORT = Number.parseInt(process.env.PORT, 10) || 3000;
 
-app.use(express.json());
+app.use(helmetMiddleware);
+app.use(corsMiddleware);
+app.use(express.json({ limit: '16kb' }));
+app.use('/api', apiLimiter);
 
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -19,7 +27,8 @@ app.get('/', (req, res) => {
       detail: 'GET /api/internships/:id',
       create: 'POST /api/internships',
       update: 'PUT /api/internships/:id',
-      delete: 'DELETE /api/internships/:id'
+      delete: 'DELETE /api/internships/:id',
+      apply: 'POST /api/internships/:id/applications'
     }
   });
 });

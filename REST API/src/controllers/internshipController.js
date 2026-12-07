@@ -4,6 +4,8 @@ const { AppError } = require('../middleware/errorHandler');
 const VALID_MODES = ['Remote', 'Hybrid', 'On-site'];
 const VALID_ID_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
 const POSITIVE_INT_REGEX = /^\d+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const APPLICANT_NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'.-]{1,99}$/;
 
 /**
  * Converts a SQLite internship row into the API JSON shape.
@@ -454,10 +456,110 @@ async function deleteInternship(req, res, next) {
   }
 }
 
+/**
+ * Validates request body for POST /api/internships/:id/applications.
+ */
+function validateApplicationPayload(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new AppError(400, 'Request body must be a valid JSON object.');
+  }
+
+  const errors = [];
+  let applicantName = null;
+  let applicantEmail = null;
+
+  if (typeof body.applicant_name !== 'string' || body.applicant_name.trim().length === 0) {
+    errors.push('applicant_name is required and must be a non-empty string.');
+  } else {
+    const trimmedName = body.applicant_name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 100 || !APPLICANT_NAME_REGEX.test(trimmedName)) {
+      errors.push(
+        'applicant_name must be 2-100 characters and start with a letter (letters, spaces, hyphens, apostrophes, or periods only).'
+      );
+    } else {
+      applicantName = trimmedName;
+    }
+  }
+
+  if (typeof body.applicant_email !== 'string' || body.applicant_email.trim().length === 0) {
+    errors.push('applicant_email is required and must be a non-empty string.');
+  } else {
+    const normalizedEmail = body.applicant_email.trim().toLowerCase();
+    if (normalizedEmail.length > 254 || !EMAIL_REGEX.test(normalizedEmail)) {
+      errors.push('applicant_email must be a valid email address.');
+    } else {
+      applicantEmail = normalizedEmail;
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new AppError(400, 'Application validation failed.', errors);
+  }
+
+  return { applicantName, applicantEmail };
+}
+
+/**
+ * POST /api/internships/:id/applications
+ */
+async function submitApplication(req, res, next) {
+  try {
+    assertValidIdParam(req.params.id);
+
+    const { applicantName, applicantEmail } = validateApplicationPayload(req.body);
+
+    const internship = await getQuery(
+      'SELECT id, title, applications_open FROM internships WHERE id = ?',
+      [req.params.id]
+    );
+
+    if (!internship) {
+      throw new AppError(404, `Internship with ID '${req.params.id}' was not found.`);
+    }
+
+    if (!internship.applications_open) {
+      throw new AppError(400, `Applications are currently closed for internship '${req.params.id}'.`);
+    }
+
+    let insertResult;
+    try {
+      insertResult = await runQuery(
+        `INSERT INTO applications (internship_id, applicant_name, applicant_email)
+         VALUES (?, ?, ?)`,
+        [req.params.id, applicantName, applicantEmail]
+      );
+    } catch (dbErr) {
+      if (dbErr && dbErr.code === 'SQLITE_CONSTRAINT' && /UNIQUE/i.test(dbErr.message)) {
+        throw new AppError(
+          409,
+          'An application with this email has already been submitted for this internship.'
+        );
+      }
+      throw dbErr;
+    }
+
+    const createdApplication = await getQuery(
+      `SELECT id, internship_id, applicant_name, applicant_email, created_at
+       FROM applications
+       WHERE id = ?`,
+      [insertResult.lastID]
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Application submitted successfully.',
+      data: createdApplication
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getAllInternships,
   getInternshipById,
   createInternship,
   updateInternship,
-  deleteInternship
+  deleteInternship,
+  submitApplication
 };
