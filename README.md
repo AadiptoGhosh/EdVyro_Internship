@@ -1,5 +1,9 @@
 # Responsive Internship Board
 
+**LIVE SERVER: https://responsive-job-board.netlify.app/**
+
+---
+
 An accessible, responsive, and framework-free internship listing interface built with modern semantic **HTML5**, **CSS3**, **Vanilla JavaScript (ES6+)**, and **JSON**.
 
 This project provides an intuitive search and filtering experience for discovering student and early-career internship opportunities across engineering, design, data analytics, and cyber security.
