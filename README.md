@@ -1,6 +1,7 @@
 # Responsive Internship Board
 
 **LIVE SERVER: https://responsive-job-board.netlify.app/**
+**VIDEO WALKTHROUGH: https://drive.google.com/drive/folders/1UYyNjimoN8FInxIdb-AG1vTotDjEX4XY?usp=sharing**
 
 ---
 
