@@ -7,7 +7,7 @@ Node.js, Express, and SQLite REST API for the Responsive Internship Board (`../`
 ## Installation & Execution
 
 ```bash
-cd "REST API"
+cd rest-api
 npm install
 npm start
 ```
@@ -35,7 +35,8 @@ And submits applications from each internship card's **Apply Now** modal to:
 
 | Method | Endpoint | Description | Status Codes |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | API health check and endpoint directory | `200` |
+| `GET` | `/` | API info and endpoint directory | `200` |
+| `GET` | `/api/health` | Server & SQLite database connectivity health check | `200`, `503` |
 | `GET` | `/api/internships?page=1&limit=10` | Paginated list of internships | `200`, `400` |
 | `GET` | `/api/internships/:id` | Single internship details | `200`, `400`, `404` |
 | `POST` | `/api/internships` | Create internship | `201`, `400` |
@@ -71,7 +72,14 @@ And submits applications from each internship card's **Apply Now** modal to:
 - **CORS (`cors`)**: Restricts origins to `CORS_ORIGIN` (and `localhost` / `127.0.0.1` in non-production).
 - **Safe Error Handling**: Consistent JSON errors with no stack traces or raw database errors exposed.
 
-See [docs/SECURITY-CHECKLIST.md](docs/SECURITY-CHECKLIST.md) for details.
+See [docs/task-3/security-checklist.md](docs/task-3/security-checklist.md) for details.
+
+---
+
+## Logging & Health Check
+
+- **Structured Logging (`src/utils/logger.js`)**: Logs server startup/shutdown, SQLite connection lifecycle, HTTP requests (`method`, `path`, `statusCode`, `durationMs`), application submission outcomes, and errors with ISO timestamps and `INFO` / `WARN` / `ERROR` severity levels. Never logs applicant names, email addresses, or request bodies.
+- **Health Check (`GET /api/health`)**: Executes `SELECT 1 AS ok` against SQLite and returns HTTP `200` (`status: "healthy"`, `database: "connected"`) or HTTP `503` (`status: "unhealthy"`, `database: "disconnected"`).
 
 ---
 
@@ -80,8 +88,8 @@ See [docs/SECURITY-CHECKLIST.md](docs/SECURITY-CHECKLIST.md) for details.
 Run the full backend and frontend integration test suite (uses Node.js built-in `node --test` and headless Chrome CDP):
 
 ```bash
-cd "REST API"
+cd rest-api
 npm test
 ```
 
-See [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for the recorded test results.
+See [docs/task-3/test-report.md](docs/task-3/test-report.md) and [docs/task-4/test-report.md](docs/task-4/test-report.md) for recorded test results.

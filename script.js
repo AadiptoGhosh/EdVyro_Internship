@@ -13,8 +13,14 @@
 (function () {
   'use strict';
 
-  // API Configuration (overridable in tests via window.INTERNSHIP_API_BASE_URL)
-  const API_BASE_URL = window.INTERNSHIP_API_BASE_URL || 'http://localhost:3000';
+  // API Configuration (overridable via window.INTERNSHIP_API_BASE_URL or <meta name="api-base-url">)
+  const metaApiUrl = document.querySelector('meta[name="api-base-url"]');
+  const configuredMetaUrl = metaApiUrl ? metaApiUrl.getAttribute('content').trim() : '';
+  const API_BASE_URL = (
+    window.INTERNSHIP_API_BASE_URL ||
+    configuredMetaUrl ||
+    'http://localhost:3000'
+  ).replace(/\/+$/, '');
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'.-]{1,99}$/;
 
@@ -229,6 +235,26 @@
       ? item.skills.map(skill => `<li><span class="skill-tag">${escapeHTML(skill)}</span></li>`).join('')
       : '<li><span class="skill-tag">General</span></li>';
 
+    const isOpen = item.applications_open !== false;
+    const actionButtonHTML = isOpen
+      ? `<button
+              type="button"
+              class="btn btn-primary btn-apply"
+              data-apply-id="${id}"
+              data-apply-title="${title}"
+              aria-label="Apply for ${title} (${id})"
+            >
+              Apply Now
+            </button>`
+      : `<button
+              type="button"
+              class="btn btn-secondary btn-apply"
+              disabled
+              aria-label="Applications closed for ${title} (${id})"
+            >
+              Applications Closed
+            </button>`;
+
     return `
       <li class="card-item">
         <article class="card" aria-labelledby="card-title-${id}">
@@ -271,15 +297,7 @@
 
           <div class="card-footer">
             <span class="card-id" title="Internship Reference ID">Ref: ${id}</span>
-            <button
-              type="button"
-              class="btn btn-primary btn-apply"
-              data-apply-id="${id}"
-              data-apply-title="${title}"
-              aria-label="Apply for ${title} (${id})"
-            >
-              Apply Now
-            </button>
+            ${actionButtonHTML}
           </div>
         </article>
       </li>
@@ -390,6 +408,7 @@
     submitApplyBtn.disabled = false;
     submitApplyBtn.textContent = 'Submit Application';
     applyModal.hidden = false;
+    document.body.style.overflow = 'hidden';
     applicantNameInput.focus();
   }
 
@@ -399,10 +418,33 @@
   function closeApplyModal() {
     if (state.isSubmitting) return;
     applyModal.hidden = true;
+    document.body.style.overflow = '';
     if (state.lastTriggerBtn && typeof state.lastTriggerBtn.focus === 'function') {
       state.lastTriggerBtn.focus();
     }
     state.lastTriggerBtn = null;
+  }
+
+  /**
+   * Keep keyboard Tab focus inside the open modal dialog
+   */
+  function trapModalFocus(event) {
+    if (event.key !== 'Tab' || applyModal.hidden) return;
+    const focusable = Array.from(
+      applyModal.querySelectorAll('button:not([disabled]), input:not([type="hidden"]):not([disabled])')
+    );
+    if (focusable.length === 0) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   /**
@@ -530,8 +572,11 @@
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !applyModal.hidden) {
+    if (applyModal.hidden) return;
+    if (e.key === 'Escape') {
       closeApplyModal();
+    } else if (e.key === 'Tab') {
+      trapModalFocus(e);
     }
   });
 

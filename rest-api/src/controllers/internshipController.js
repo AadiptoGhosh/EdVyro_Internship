@@ -1,5 +1,6 @@
 const { allQuery, getQuery, runQuery } = require('../database/db');
 const { AppError } = require('../middleware/errorHandler');
+const logger = require('../utils/logger');
 
 const VALID_MODES = ['Remote', 'Hybrid', 'On-site'];
 const VALID_ID_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
@@ -545,12 +546,21 @@ async function submitApplication(req, res, next) {
       [insertResult.lastID]
     );
 
+    logger.info('Application submitted', {
+      applicationId: createdApplication.id,
+      internshipId: req.params.id
+    });
+
     return res.status(201).json({
       success: true,
       message: 'Application submitted successfully.',
       data: createdApplication
     });
   } catch (err) {
+    logger.warn('Application submission failed', {
+      internshipId: req.params.id,
+      statusCode: err && err.statusCode ? err.statusCode : 500
+    });
     return next(err);
   }
 }

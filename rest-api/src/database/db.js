@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
+const logger = require('../utils/logger');
 
 const DEFAULT_DB_PATH = path.resolve(__dirname, '../../database/internships.db');
 const SCHEMA_PATH = path.resolve(__dirname, '../../database/schema.sql');
@@ -44,6 +45,7 @@ function getConnection() {
           return reject(pragmaErr);
         }
         dbInstance = db;
+        logger.info('SQLite database connected', { path: path.basename(dbPath) });
         return resolve(dbInstance);
       });
     });
@@ -149,6 +151,9 @@ async function initializeDatabase() {
         );
       }
       await execSql('COMMIT');
+      logger.info('Database schema initialized and seed data loaded', {
+        seededRecords: seedInternships.length
+      });
     } catch (err) {
       await execSql('ROLLBACK');
       throw err;
@@ -170,6 +175,7 @@ function closeDatabase() {
         return reject(err);
       }
       dbInstance = null;
+      logger.info('SQLite database connection closed');
       return resolve();
     });
   });

@@ -309,3 +309,25 @@ test('8-10. Successful submission displays confirmation, duplicate submission sh
   const dupMsg = await page.eval(`document.getElementById('apply-feedback').textContent`);
   assert.match(dupMsg, /already been submitted/i);
 });
+
+test('11. Mobile 360px viewport has no horizontal overflow and modal fits cleanly', async () => {
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: 360,
+    height: 640,
+    deviceScaleFactor: 2,
+    mobile: true
+  });
+  const overflow = await page.eval(
+    `document.documentElement.scrollWidth > document.documentElement.clientWidth`
+  );
+  assert.equal(overflow, false);
+
+  const modalRect = await page.eval(`
+    (() => {
+      const r = document.querySelector('.modal-dialog').getBoundingClientRect();
+      return { width: r.width, right: r.right, viewport: window.innerWidth };
+    })()
+  `);
+  assert.ok(modalRect.width <= modalRect.viewport);
+  assert.ok(modalRect.right <= modalRect.viewport);
+});

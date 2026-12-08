@@ -48,6 +48,20 @@ test('1. Security headers (Helmet) are present and X-Powered-By is hidden', asyn
   assert.equal(res.headers.get('x-powered-by'), null);
 });
 
+test('1b. GET /api/health and /api/ready return 200, X-Request-Id, and confirm DB connectivity', async () => {
+  for (const endpoint of ['/api/health', '/api/ready']) {
+    const res = await fetch(`${baseUrl}${endpoint}`);
+    assert.equal(res.status, 200);
+    assert.ok(res.headers.get('x-request-id'));
+    const body = await res.json();
+    assert.equal(body.success, true);
+    assert.equal(body.status, 'healthy');
+    assert.equal(body.server, 'up');
+    assert.equal(body.database, 'connected');
+    assert.ok(body.timestamp);
+  }
+});
+
 test('2. GET /api/internships returns seeded internship records', async () => {
   const res = await fetch(`${baseUrl}/api/internships?limit=10`);
   assert.equal(res.status, 200);

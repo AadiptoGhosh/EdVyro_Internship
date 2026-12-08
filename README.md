@@ -62,20 +62,19 @@ This project provides an intuitive search and filtering experience for discoveri
 ```text
 responsive-internship-board/
 │
-├── index.html              # Semantic HTML5 markup and structure
-├── style.css               # Responsive styling, color variables, and media queries
-├── script.js               # Vanilla JavaScript application and filtering logic
-├── test_runner.js          # Automated headless Chrome / CDP test runner (zero dependencies)
-├── data/
-│   └── internships.json    # Supplied internship records seed dataset
-├── screenshots/            # Automated test captures across viewports and UI states
-│   ├── desktop-1280px.png
-│   ├── tablet-768px.png
-│   ├── mobile-360px.png
-│   ├── search-filter-active.png
-│   ├── empty-state.png
-│   └── error-state.png
-└── README.md               # Project documentation and guide
+├── index.html              # Semantic HTML5 markup and application modal
+├── style.css               # Responsive styling, color tokens, and media queries
+├── script.js               # Vanilla JavaScript API integration, filtering, and validation
+├── README.md               # Project documentation
+├── NEXT_STEPS.md           # Startup, verification, cleanup, and deployment guide
+└── rest-api/               # Node.js + Express + SQLite REST API
+    ├── src/                # Server, routes, controllers, DB helper, middleware, logger
+    ├── database/           # SQLite schema & database file
+    ├── data/               # Seed dataset (internships.json)
+    ├── tests/              # Automated backend & frontend integration tests
+    ├── docs/               # Task 3 & Task 4 QA, security, and regression reports
+    ├── package.json        # Dependencies and scripts
+    └── README.md           # Backend API documentation
 ```
 
 ---
@@ -140,23 +139,24 @@ Right-click on `index.html` and select **"Open with Live Server"**.
 
 ## REST API
 
-A Node.js, Express, and SQLite REST API for managing internship records lives in the `REST API/` directory.
+A Node.js, Express, and SQLite REST API for managing internship records and applications lives in the `rest-api/` directory.
 
 ### Install & Start
 
 ```bash
-cd "REST API"
+cd rest-api
 npm install
 npm start
 ```
 
-The server starts on `http://localhost:3000` (configure `PORT` or `DB_PATH` via `.env`; see `REST API/.env.example`) and automatically initializes and seeds `database/internships.db` on first run. You can also run `npm run seed` to initialize/seed the database manually.
+The server starts on `http://localhost:3000` (configure `PORT` or `DB_PATH` via `.env`; see `rest-api/.env.example`) and automatically initializes and seeds `database/internships.db` on first run. You can also run `npm run seed` to initialize/seed the database manually.
 
 ### Endpoints
 
 | Method | Endpoint | Description | Status Codes |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | API health check & endpoint directory | `200` |
+| `GET` | `/api/health` | Server & SQLite database health check | `200`, `503` |
 | `GET` | `/api/internships?page=1&limit=10` | Paginated list of internships | `200`, `400` |
 | `GET` | `/api/internships/:id` | Get a single internship by ID | `200`, `400`, `404` |
 | `POST` | `/api/internships` | Create a new internship | `201`, `400` |
@@ -272,23 +272,17 @@ curl -X DELETE http://localhost:3000/api/internships/INT-999
 }
 ```
 
-### Quick CRUD & Status Code Check
+### Task 3 & Task 4 Integration, Security & Quality Docs
 
-Run [`REST API/test_crud.sh`](REST%20API/test_crud.sh) while the server is running to verify **Create (`201`)**, **Update (`200`)**, **Delete (`200`)**, and post-delete **Not Found (`404`)** in one pass:
+The frontend (`index.html`, `script.js`, `style.css`) loads internships from `GET /api/internships` and submits applications via `POST /api/internships/:id/applications` with client-side & server-side validation, Helmet headers, CORS, rate limiting, structured logging, health checks, and parameterized SQLite queries.
 
-```bash
-cd "REST API"
-bash test_crud.sh
-```
+**Configuring the Frontend API URL:**
+By default, `script.js` connects to `http://localhost:3000`. For deployed environments, set `<meta name="api-base-url" content="https://your-api-domain.example">` in `index.html` (or set `window.INTERNSHIP_API_BASE_URL` before `script.js` loads).
 
-### Task 3 Integration, Security & Test Docs
-
-The frontend (`index.html`, `script.js`, `style.css`) loads internships from `GET /api/internships` and submits applications via `POST /api/internships/:id/applications` with client-side & server-side validation, Helmet headers, CORS, rate limiting, and parameterized SQLite queries.
-
-- Backend documentation: [`REST API/README.md`](REST%20API/README.md)
-- Integration & security test suite: `cd "REST API" && npm test`
-- Test report: [`REST API/docs/TEST-REPORT.md`](REST%20API/docs/TEST-REPORT.md)
-- Security checklist: [`REST API/docs/SECURITY-CHECKLIST.md`](REST%20API/docs/SECURITY-CHECKLIST.md)
+- Backend documentation: [`rest-api/README.md`](rest-api/README.md)
+- Integration & regression test suite: `cd rest-api && npm test`
+- Task 3 docs: [`rest-api/docs/task-3/test-report.md`](rest-api/docs/task-3/test-report.md), [`rest-api/docs/task-3/security-checklist.md`](rest-api/docs/task-3/security-checklist.md)
+- Task 4 QA & regression docs: [`rest-api/docs/task-4/test-report.md`](rest-api/docs/task-4/test-report.md), [`rest-api/docs/task-4/accessibility-checklist.md`](rest-api/docs/task-4/accessibility-checklist.md), [`rest-api/docs/task-4/performance-report.md`](rest-api/docs/task-4/performance-report.md), [`rest-api/docs/task-4/security-review.md`](rest-api/docs/task-4/security-review.md), [`rest-api/docs/task-4/regression-report.md`](rest-api/docs/task-4/regression-report.md)
 
 ---
 
