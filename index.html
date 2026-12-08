@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Responsive Internship Board</title>
-  <meta name="description" content="Discover and filter beginner-friendly internship opportunities by title, domain, location, and required skills.">
-  <meta name="api-base-url" content="">
+  <meta name="description"
+    content="Discover and filter beginner-friendly internship opportunities by title, domain, location, and required skills.">
+  <meta name="api-base-url" content="https://edvyro-internship.onrender.com">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <!-- Skip link for keyboard and screen reader accessibility -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -17,7 +20,8 @@
     <div class="container header-container">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
@@ -41,34 +45,25 @@
           </label>
           <div class="search-input-wrapper">
             <span class="search-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </span>
-            <input 
-              type="search" 
-              id="search-input" 
-              name="search"
-              class="form-control search-input" 
-              placeholder="Search by title, domain, skills, or location..." 
-              autocomplete="off"
-              aria-describedby="search-hint"
-            >
-            <button 
-              type="button" 
-              id="clear-search-btn" 
-              class="clear-input-btn" 
-              aria-label="Clear search query"
-              hidden
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <input type="search" id="search-input" name="search" class="form-control search-input"
+              placeholder="Search by title, domain, skills, or location..." autocomplete="off"
+              aria-describedby="search-hint">
+            <button type="button" id="clear-search-btn" class="clear-input-btn" aria-label="Clear search query" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
           </div>
-          <span id="search-hint" class="visually-hidden">Matches internship titles, domains, locations, and skills</span>
+          <span id="search-hint" class="visually-hidden">Matches internship titles, domains, locations, and
+            skills</span>
         </div>
 
         <!-- Domain Filter Group -->
@@ -82,7 +77,8 @@
               <!-- Dynamically populated from JSON dataset -->
             </select>
             <span class="select-caret" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </span>
@@ -92,7 +88,8 @@
         <!-- Reset Button -->
         <div class="form-group form-group-action">
           <button type="button" id="reset-filters-btn" class="btn btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
@@ -123,7 +120,8 @@
     <!-- UI State 2: Error State -->
     <div id="error-state" class="state-container state-error" role="alert" hidden>
       <div class="state-icon state-icon-error" aria-hidden="true">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -141,7 +139,8 @@
     <!-- UI State 3: Empty State -->
     <div id="empty-state" class="state-container state-empty" role="region" aria-label="No results" hidden>
       <div class="state-icon state-icon-empty" aria-hidden="true">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           <line x1="8" y1="11" x2="14" y2="11"></line>
@@ -149,7 +148,8 @@
       </div>
       <h3 class="state-title">No Internships Found</h3>
       <p class="state-desc">
-        No internships match your current search query or domain filter. Try adjusting your search keywords or clearing applied filters.
+        No internships match your current search query or domain filter. Try adjusting your search keywords or clearing
+        applied filters.
       </p>
       <button type="button" id="empty-reset-btn" class="btn btn-primary">
         <span>Clear All Filters</span>
@@ -163,7 +163,8 @@
   </main>
 
   <!-- Application Modal -->
-  <div id="apply-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" hidden>
+  <div id="apply-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title"
+    hidden>
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
@@ -171,7 +172,8 @@
           <p id="apply-internship-summary" class="modal-subtitle"></p>
         </div>
         <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Close application form">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -187,16 +189,8 @@
           <label for="applicant-name" class="form-label">
             <span>Full Name <span aria-hidden="true">*</span></span>
           </label>
-          <input
-            type="text"
-            id="applicant-name"
-            name="applicant_name"
-            class="form-control"
-            placeholder="e.g., Priya Sharma"
-            autocomplete="name"
-            required
-            aria-describedby="applicant-name-error"
-          >
+          <input type="text" id="applicant-name" name="applicant_name" class="form-control"
+            placeholder="e.g., Priya Sharma" autocomplete="name" required aria-describedby="applicant-name-error">
           <p id="applicant-name-error" class="field-error" role="alert" hidden></p>
         </div>
 
@@ -204,16 +198,9 @@
           <label for="applicant-email" class="form-label">
             <span>Email Address <span aria-hidden="true">*</span></span>
           </label>
-          <input
-            type="email"
-            id="applicant-email"
-            name="applicant_email"
-            class="form-control"
-            placeholder="e.g., priya.sharma@example.com"
-            autocomplete="email"
-            required
-            aria-describedby="applicant-email-error"
-          >
+          <input type="email" id="applicant-email" name="applicant_email" class="form-control"
+            placeholder="e.g., priya.sharma@example.com" autocomplete="email" required
+            aria-describedby="applicant-email-error">
           <p id="applicant-email-error" class="field-error" role="alert" hidden></p>
         </div>
 
@@ -239,4 +226,5 @@
 
   <script src="script.js"></script>
 </body>
+
 </html>
