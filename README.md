@@ -1,5 +1,4 @@
 # Responsive Internship Board
----
 
 **LIVE SERVER: https://responsive-job-board.netlify.app/**
 
